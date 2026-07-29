@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Sound Studio - Vista Previa de Producto con Imágenes de Variante</title>
+    <!-- Tipografía Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS (Mapa) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Swiper CSS (Slider Productos) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --primary: #6366f1;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (min-width: 900px) {
+            .product-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Galería e Imagen */
+        .product-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            transition: opacity 0.3s ease; /* Transición para el cambio de imagen */
+        }
+
+        /* Detalles e Información */
+        .brand-badge {
+            color: var(--accent);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            font-size: 0.85rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin: 0.3rem 0;
+            font-weight: 700;
+        }
+
+        .description {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Opciones de Variantes */
+        .option-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .option-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .variant-picker {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-variant {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-variant.active, .btn-variant:hover {
+            border-color: var(--accent);
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent);
+        }
+
+        /* Tabla Mayoreo */
+        .wholesale-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.85rem;
+            background: #0f172a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .wholesale-table th, .wholesale-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .wholesale-table th {
+            background: #1e293b;
+            color: var(--text-muted);
+        }
+
+        .wholesale-table tr.active-tier {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Mapa de Envío */
+        .shipping-box {
+            background: #0f172a;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin: 1.5rem 0;
+        }
+
+        #map {
+            height: 180px;
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+
+        /* Complemento Adicional */
+        .upsell-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px dashed var(--primary);
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .upsell-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* Resumen de Precios */
+        .price-summary {
+            background: #0f172a;
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .summary-row.total {
+            color: var(--text-main);
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Botón de Compra */
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Slider Recomendados (Tecnología Extra) */
+        .related-products {
+            margin-top: 3rem;
+        }
+
+        .related-products h3 {
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        .swiper-slide {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .swiper-slide img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modal Checkout */
+        .modal-overlay {
+            position: fixed;
+            top:0; left:0; right:0; bottom:0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 166px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: #0f172a;
+            color: #fff;
+        }
+
+        /* Ticket de Recibo */
+        .ticket {
+            background: #fff;
+            color: #000;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        .ticket-header { text-align: center; margin-bottom: 1rem; border-bottom: 1px dashed #000; padding-bottom: 0.5rem; }
+        .ticket-row { display: flex; justify-content: space-between; margin-bottom: 0.3rem; }
+        .ticket-total { border-top: 1px dashed #000; padding-top: 0.5rem; font-weight: bold; font-size: 1rem; margin-top: 0.5rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="product-grid">
+        <!-- Columna Izquierda: Galería -->
+        <div class="product-gallery">
+            <img id="product-img" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80" alt="Audífonos Aura Sound Standard" class="main-image">
+            
+            <div class="shipping-box">
+                <span class="option-label">Ruta de Envío Terrestre: CDMX ➔ Monterrey</span>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Distancia aprox: 910 km | Costo Fijo: $199.00 MXN</p>
+                <div id="map"></div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Opciones y Pagos -->
+        <div class="product-details">
+            <span class="brand-badge">Aura Sound</span>
+            <h1>Studio Pro Wireless</h1>
+            <p class="description">Audífonos inalámbricos con cancelación de ruido activa de alta fidelidad, ecualización adaptativa y hasta 40 horas de autonomía continua.</p>
+
+            <!-- Selector de Variantes con Imágenes -->
+            <div class="option-group">
+                <span class="option-label">Variante / Estilo:</span>
+                <div class="variant-picker">
+                    <button class="btn-variant active" onclick="setVariant('Standard', 0, this, 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80')">Estándar</button>
+                    <button class="btn-variant" onclick="setVariant('Pro Matte', 300, this, 'https://images.unsplash.com/photo-1524678606372-019dd1410427?auto=format&fit=crop&w=800&q=80')">Edición Matte (+ $300)</button>
+                    <button class="btn-variant" onclick="setVariant('XL Battery', 500, this, 'https://images.unsplash.com/photo-1585298723682-7115561c51b7?auto=format&fit=crop&w=800&q=80')">Batería XL (+ $500)</button>
+                </div>
+            </div>
+
+            <!-- Selector de Cantidad (Mayoreo) -->
+            <div class="option-group">
+                <span class="option-label">Cantidad (Descuento por mayoreo):</span>
+                <input type="number" id="quantity" value="1" min="1" max="100" style="padding: 0.5rem; border-radius: 8px; background: #0f172a; color: #fff; border: 1px solid var(--border-color); width: 100px;" onchange="updateCalculations()">
+            </div>
+
+            <!-- Tabla de Mayoreo y Ahorro -->
+            <table class="wholesale-table">
+                <thead>
+                    <tr>
+                        <th>Piezas</th>
+                        <th>Descuento</th>
+                        <th>Precio / Unid.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="tier-1">
+                        <td>1 - 4 uds.</td>
+                        <td>0%</td>
+                        <td id="price-tier-1">$0</td>
+                    </tr>
+                    <tr id="tier-2">
+                        <td>5 - 9 uds.</td>
+                        <td>10% Descuento</td>
+                        <td id="price-tier-2">$0</td>
+                    </tr>
+                    <tr id="tier-3">
+                        <td>10+ uds.</td>
+                        <td>20% Descuento</td>
+                        <td id="price-tier-3">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Upsell / Complemento -->
+            <div class="upsell-card">
+                <div class="upsell-info">
+                    <input type="checkbox" id="upsell-check" onchange="updateCalculations()" style="accent-color: var(--accent); transform: scale(1.2);">
+                    <div>
+                        <strong style="font-size: 0.9rem;">Estuche Rígido de Viaje</strong>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Protección contra caídas e impermeable</p>
+                    </div>
+                </div>
+                <span style="font-weight: 600; font-size: 0.9rem;">+$299.00</span>
+            </div>
+
+            <!-- Desglose de Precios -->
+            <div class="price-summary">
+                <div class="summary-row">
+                    <span>Subtotal de producto:</span>
+                    <span id="lbl-subtotal">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Ahorro por Mayoreo:</span>
+                    <span id="lbl-savings" style="color: var(--success);">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Envío (CDMX a Monterrey):</span>
+                    <span id="lbl-shipping">$199.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>IVA Aplicado (16%):</span>
+                    <span id="lbl-tax">$0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Final:</span>
+                    <span id="lbl-total" style="color: var(--accent);">$0.00</span>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="openModal()">Comprar Ahora</button>
+        </div>
+    </div>
+
+    <!-- Sección de Productos Sugeridos (Slider Swiper Extra) -->
+    <div class="related-products">
+        <h3>También te podría interesar</h3>
+        <div class="swiper mySwiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=400&q=80" alt="Soporte">
+                    <h4>Soporte de Aluminio</h4>
+                    <p style="color: var(--accent); margin-top: 0.3rem;">$499.00 MXN</p>
+                </div>
+                <div class="swiper-slide">
+                    <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=400&q=80" alt="Earbuds">
+                    <h4>Earbuds In-Ear Wireless</h4>
+                    <p style="color: var(--accent); margin-top: 0.3rem;">$1,299.00 MXN</p>
+                </div>
+                <div class="swiper-slide">
+                    <img src="https://images.unsplash.com/photo-1572536147248-ac59a8abfa4b?auto=format&fit=crop&w=400&q=80" alt="Transmisor">
+                    <h4>Transmisor Bluetooth DAC</h4>
+                    <p style="color: var(--accent); margin-top: 0.3rem;">$899.00 MXN</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Checkout -->
+<div class="modal-overlay" id="checkout-modal">
+    <div class="modal">
+        <h2 style="margin-bottom: 1rem;">Confirmar Compra</h2>
+        <form id="checkout-form" onsubmit="processPayment(event)">
+            <div class="form-group">
+                <label>Nombre Completo</label>
+                <input type="text" required placeholder="Juan Pérez" value="Carlos Mendoza">
+            </div>
+            <div class="form-group">
+                <label>Correo Electrónico</label>
+                <input type="email" required placeholder="tu@email.com" value="carlos.mendoza@example.com">
+            </div>
+            <div class="form-group">
+                <label>Tarjeta de Crédito / Débito (Ficticia)</label>
+                <input type="text" required placeholder="4532 •••• •••• 8890" value="4532 8921 3341 8890">
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <div class="form-group" style="flex:1;">
+                    <label>Expiración</label>
+                    <input type="text" required placeholder="MM/AA" value="12/28">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>CVC</label>
+                    <input type="password" required maxlength="3" placeholder="123" value="789">
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button type="button" class="btn-variant" style="flex:1" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn-primary" style="flex:1">Pagar Ahora</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Recibo / Ticket -->
+<div class="modal-overlay" id="ticket-modal">
+    <div class="modal">
+        <div class="ticket" id="ticket-content">
+            <!-- Contenido dinámico mediante JS -->
+        </div>
+        <button class="btn-primary" style="margin-top: 1rem;" onclick="closeTicket()">Cerrar Recibo</button>
+    </div>
+</div>
+
+<!-- Scripts de Librerías Externas -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-confetti@latest/dist/js-confetti.browser.js"></script>
+
+<script>
+    // Variables de Estado
+    const BASE_PRICE = 2499; // Precio Psicológico Base (Impar)
+    let variantExtra = 0;
+    let selectedVariantName = 'Estándar';
+    const SHIPPING_COST = 199;
+    const TAX_RATE = 0.16;
+    const UPSELL_COST = 299;
+
+    const jsConfetti = new JSConfetti();
+
+    // Inicializar Mapa CDMX -> Monterrey
+    window.onload = function() {
+        initMap();
+        initSwiper();
+        updateCalculations();
+    };
+
+    function initMap() {
+        const cdmx = [19.4326, -99.1332];
+        const mty = [25.6866, -100.3161];
+
+        const map = L.map('map').setView([22.5, -99.8], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        L.marker(cdmx).addTo(map).bindPopup('Origen: CDMX');
+        L.marker(mty).addTo(map).bindPopup('Destino: Monterrey');
+
+        // Línea de ruta entre puntos
+        const polyline = L.polyline([cdmx, mty], {color: '#f59e0b', weight: 4, dashArray: '6, 8'}).addTo(map);
+        map.fitBounds(polyline.getBounds());
+    }
+
+    function initSwiper() {
+        new Swiper('.mySwiper', {
+            slidesPerView: 1.2,
+            spaceBetween: 15,
+            breakpoints: {
+                640: { slidesPerView: 2.2 },
+                1024: { slidesPerView: 3 }
+            }
+        });
+    }
+
+    // Actualizado para incluir la URL de la imagen
+    function setVariant(name, extraPrice, btn, imageUrl) {
+        selectedVariantName = name;
+        variantExtra = extraPrice;
+        
+        document.querySelectorAll('.btn-variant').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Cambiar la imagen principal con una transición suave
+        const mainImg = document.getElementById('product-img');
+        mainImg.style.opacity = 0; // Ocultar imagen actual
+        setTimeout(() => {
+            mainImg.src = imageUrl; // Cambiar fuente
+            mainImg.alt = `Audífonos Aura Sound ${name}`; // Actualizar texto alternativo
+            mainImg.style.opacity = 1; // Mostrar nueva imagen
+        }, 300); // Coincide con la duración de la transición CSS
+
+        updateCalculations();
+    }
+
+    function applyPsychologicalPricing(val) {
+        // Formato con precio psicológico terminado en impar (.99)
+        return Math.floor(val) + 0.99;
+    }
+
+    function updateCalculations() {
+        const qty = parseInt(document.getElementById('quantity').value) || 1;
+        const rawUnitPrice = BASE_PRICE + variantExtra;
+
+        // Calcular Descuentos de Mayoreo
+        let discountRate = 0;
+        document.querySelectorAll('.wholesale-table tr').forEach(tr => tr.classList.remove('active-tier'));
+
+        if (qty >= 10) {
+            discountRate = 0.20;
+            document.getElementById('tier-3').classList.add('active-tier');
+        } else if (qty >= 5) {
+            discountRate = 0.10;
+            document.getElementById('tier-2').classList.add('active-tier');
+        } else {
+            document.getElementById('tier-1').classList.add('active-tier');
+        }
+
+        const discountedUnitPrice = applyPsychologicalPricing(rawUnitPrice * (1 - discountRate));
+        const subtotalProducts = discountedUnitPrice * qty;
+        const totalSaved = applyPsychologicalPricing((rawUnitPrice - discountedUnitPrice) * qty);
+
+        // Tabla actualización visual
+        document.getElementById('price-tier-1').innerText = `$${applyPsychologicalPricing(rawUnitPrice).toLocaleString('es-MX')} MXN`;
+        document.getElementById('price-tier-2').innerText = `$${applyPsychologicalPricing(rawUnitPrice * 0.9).toLocaleString('es-MX')} MXN`;
+        document.getElementById('price-tier-3').innerText = `$${applyPsychologicalPricing(rawUnitPrice * 0.8).toLocaleString('es-MX')} MXN`;
+
+        // Complemento opcional
+        const hasUpsell = document.getElementById('upsell-check').checked;
+        const upsellTotal = hasUpsell ? UPSELL_COST : 0;
+
+        // Base para IVA e Impuestos
+        const baseSubtotal = subtotalProducts + upsellTotal;
+        const taxAmount = baseSubtotal * TAX_RATE;
+        const grandTotal = baseSubtotal + taxAmount + SHIPPING_COST;
+
+        // Renderizado
+        document.getElementById('lbl-subtotal').innerText = `$${subtotalProducts.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+        document.getElementById('lbl-savings').innerText = `-$${totalSaved.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+        document.getElementById('lbl-tax').innerText = `$${taxAmount.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+        document.getElementById('lbl-total').innerText = `$${grandTotal.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+    }
+
+    // Funciones del Checkout y Recibo
+    function openModal() { document.getElementById('checkout-modal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('checkout-modal').style.display = 'none'; }
+    function closeTicket() { document.getElementById('ticket-modal').style.display = 'none'; }
+
+    function processPayment(e) {
+        e.preventDefault();
+        closeModal();
+
+        // Lanzar tecnología extra: Confetti
+        jsConfetti.addConfetti({
+            emojis: ['🎧', '⚡', '✨'],
+            confettiRadius: 6,
+            confettiNumber: 60,
+        });
+
+        // Generar Ticket
+        generateTicket();
+        document.getElementById('ticket-modal').style.display = 'flex';
+    }
+
+    function generateTicket() {
+        const qty = document.getElementById('quantity').value;
+        const hasUpsell = document.getElementById('upsell-check').checked;
+        const total = document.getElementById('lbl-total').innerText;
+        const tax = document.getElementById('lbl-tax').innerText;
+        const savings = document.getElementById('lbl-savings').innerText;
+        const date = new Date().toLocaleString('es-MX');
+
+        let html = `
+            <div class="ticket-header">
+                <h3>AURA SOUND STUDIO</h3>
+                <p>Comprobante de Compra</p>
+                <small>${date}</small>
+            </div>
+            <div class="ticket-row"><span>Cliente:</span><span>Carlos Mendoza</span></div>
+            <div class="ticket-row"><span>Ruta:</span><span>CDMX ➔ MTY</span></div>
+            <div class="ticket-row"><span>Variante:</span><span>${selectedVariantName}</span></div>
+            <div class="ticket-row"><span>Cant. Audífonos:</span><span>x${qty}</span></div>
+            ${hasUpsell ? '<div class="ticket-row"><span>+ Estuche de Viaje:</span><span>$299.00</span></div>' : ''}
+            <hr style="margin: 0.5rem 0; border: none; border-top: 1px dashed #000;">
+            <div class="ticket-row"><span>Ahorro Mayoreo:</span><span>${savings}</span></div>
+            <div class="ticket-row"><span>Envío Terrestre:</span><span>$199.00</span></div>
+            <div class="ticket-row"><span>IVA (16%):</span><span>${tax}</span></div>
+            <div class="ticket-row ticket-total"><span>TOTAL PAGADO:</span><span>${total}</span></div>
+            <p style="text-align: center; margin-top: 1rem; font-size: 0.75rem;">¡Gracias por tu compra ficticia!</p>
+        `;
+        document.getElementById('ticket-content').innerHTML = html;
+    }
+</script>
+</body>
+</html>
